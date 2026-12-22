@@ -19,4 +19,6 @@ public sealed record AscentRegistered : IntegrationEvent
     public required DateOnly AscentDate { get; init; }
 
     public string Visibility { get; init; } = DefaultVisibility;
+
+    public DateTime? RegisteredAtUtc { get; init; }
 }
