@@ -6,6 +6,8 @@ public sealed record AscentRegistered : IntegrationEvent
 {
     private const string DefaultVisibility = "Public";
 
+    private const string DefaultModerationStatus = "Visible";
+
     public required Guid AscentId { get; init; }
 
     public required Guid UserId { get; init; }
@@ -21,4 +23,6 @@ public sealed record AscentRegistered : IntegrationEvent
     public string Visibility { get; init; } = DefaultVisibility;
 
     public DateTime? RegisteredAtUtc { get; init; }
+
+    public string ModerationStatus { get; init; } = DefaultModerationStatus;
 }
