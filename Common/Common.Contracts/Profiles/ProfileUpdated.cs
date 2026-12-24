@@ -13,4 +13,6 @@ public sealed record ProfileUpdated : IntegrationEvent
     public required string Slug { get; init; }
 
     public required string Visibility { get; init; }
+
+    public string? CountryCode { get; init; }
 }
