@@ -25,4 +25,6 @@ public sealed record AscentRegistered : IntegrationEvent
     public DateTime? RegisteredAtUtc { get; init; }
 
     public string ModerationStatus { get; init; } = DefaultModerationStatus;
+
+    public IReadOnlyList<Guid> CompanionIds { get; init; } = [];
 }
