@@ -17,4 +17,6 @@ public sealed record AscentUpdated : IntegrationEvent
     public required string Visibility { get; init; }
 
     public string ModerationStatus { get; init; } = DefaultModerationStatus;
+
+    public IReadOnlyList<Guid> CompanionIds { get; init; } = [];
 }
