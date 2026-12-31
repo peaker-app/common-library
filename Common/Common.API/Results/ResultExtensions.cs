@@ -19,8 +19,14 @@ public static class ResultExtensions
         Func<TValue, IActionResult> onSuccess) =>
         result.IsSuccess ? onSuccess(result.Value) : Problem(result.Error);
 
-    private static ObjectResult Problem(Error error) => new(ProblemDetailsFactory.Create(error))
+    private static ObjectResult Problem(Error error)
     {
-        StatusCode = ProblemDetailsFactory.StatusCode(error.Type)
-    };
+        ObjectResult problem = error is ThrottledError throttled
+            ? new ThrottledObjectResult(throttled)
+            : new ObjectResult(ProblemDetailsFactory.Create(error));
+
+        problem.StatusCode = ProblemDetailsFactory.StatusCode(error.Type);
+
+        return problem;
+    }
 }
