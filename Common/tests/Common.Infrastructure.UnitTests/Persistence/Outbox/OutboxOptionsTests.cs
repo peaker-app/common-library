@@ -24,4 +24,8 @@ public sealed class OutboxOptionsTests
     [Fact]
     public void IsValid_WithoutAPollingInterval_IsFalse() =>
         new OutboxOptions { PollingInterval = TimeSpan.Zero }.IsValid().Should().BeFalse();
+
+    [Fact]
+    public void IsValid_WithoutRetention_IsFalse() =>
+        new OutboxOptions { Retention = TimeSpan.Zero }.IsValid().Should().BeFalse();
 }
