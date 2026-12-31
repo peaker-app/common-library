@@ -23,6 +23,7 @@ public static class OutboxServiceCollectionExtensions
         services.TryAddSingleton<OutboxInterceptor>();
         services.TryAddSingleton<OutboxMetrics>();
         services.AddHostedService<OutboxProcessor<TContext>>();
+        services.AddHostedService<MessageRetentionSweeper<TContext>>();
 
         services.AddHealthChecks().AddCheck<OutboxHealthCheck>(OutboxHealthCheck.Name, HealthStatus.Degraded);
 

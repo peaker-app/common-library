@@ -25,7 +25,7 @@ public sealed class OutboxProcessor<TContext>(
 #pragma warning disable CA1031 // El worker no debe caer por un fallo transitorio: registra y reintenta en el siguiente tick.
             try
             {
-                await ProcessBatchAsync(stoppingToken);
+                await DrainAsync(stoppingToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)
             {
@@ -35,7 +35,20 @@ public sealed class OutboxProcessor<TContext>(
         }
     }
 
-    private async Task ProcessBatchAsync(CancellationToken cancellationToken)
+    private async Task DrainAsync(CancellationToken cancellationToken)
+    {
+        int handled;
+
+        do
+        {
+            handled = await ProcessBatchAsync(cancellationToken);
+        }
+        while (handled == options.Value.BatchSize);
+
+        await RecordBacklogAsync(cancellationToken);
+    }
+
+    private async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
     {
         await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
         TContext context = scope.ServiceProvider.GetRequiredService<TContext>();
@@ -49,7 +62,7 @@ public sealed class OutboxProcessor<TContext>(
             await context.SaveChangesAsync(cancellationToken);
         }
 
-        await RecordBacklogAsync(context, cancellationToken);
+        return messages.Count;
     }
 
     private Task<List<OutboxMessage>> ReadEligibleAsync(TContext context, CancellationToken cancellationToken)
@@ -66,8 +79,11 @@ public sealed class OutboxProcessor<TContext>(
             .ToListAsync(cancellationToken);
     }
 
-    private async Task RecordBacklogAsync(TContext context, CancellationToken cancellationToken)
+    private async Task RecordBacklogAsync(CancellationToken cancellationToken)
     {
+        await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
+        TContext context = scope.ServiceProvider.GetRequiredService<TContext>();
+
         int maxAttempts = options.Value.MaxAttempts;
         IQueryable<OutboxMessage> pending = context.Set<OutboxMessage>()
             .Where(message => message.ProcessedAtUtc == null);
